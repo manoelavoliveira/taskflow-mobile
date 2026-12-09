@@ -7,22 +7,43 @@ import {
   Text,
   TextInput,
   View,
+  ActivityIndicator
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  SafeAreaView
+} from "react-native-safe-area-context";
+import api, { mensagensDeErro } from "../api";
+import { useAuth } from "../contextos/AuthContext";
 
 export default function Login() {
+  const { login } = useAuth();
+
   const [email, setEmail] = useState("");
-  const [senha, setSenha] = useState("");
+  const [senha_hash, setSenha] = useState("");
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [erro, setErro] = useState("");
+  const [carregando, setCarregando] = useState(false);
 
-  function entrar() {
-    if (email.trim() === "" || senha === "") {
+  async function entrar() {
+    if (email.trim() === "" || senha_hash === "") {
       setErro("Preencha o e-mail e a senha para continuar!");
       return;
     }
     setErro("");
-    console.log("Entrando com", email);
+    setCarregando(true);
+    try {
+      const resposta = await api.post("/auth/login", {
+        email: email.trim(),
+        senha_hash,
+      });
+
+      const { token, usuario } = resposta.data;
+      await login(usuario, token);
+    } catch (e) {
+      setErro(mensagensDeErro(e).join("\n"));
+    } finally {
+      setCarregando(false);
+    }
   }
 
   return (
@@ -46,32 +67,37 @@ export default function Login() {
           <TextInput
             style={[styles.campo, styles.campoSenha]}
             placeholder="sua senha"
-            value={senha}
+            value={senha_hash}
             onChangeText={setSenha}
             secureTextEntry={!mostrarSenha}
             autoCapitalize="none"
-          />        
+          />
           <Pressable
             onPress={() => setMostrarSenha(!mostrarSenha)}
-            acessibilityRole="button"
+            accessibilityRole="button"
             style={styles.botaoOlho}
           >
             <Text style={styles.textoOlho}>
               {mostrarSenha ? "Ocultar" : "Mostrar"}
             </Text>
           </Pressable>
-        </View>          
+        </View>
 
         {erro !== "" && <Text style={styles.erro}>{erro}</Text>}
         <Pressable
           onPress={entrar}
+          disabled={carregando}
           acessibilityRole="button"
           style={({ pressed }) => [
             styles.botao,
             pressed && styles.botaoPressionado,
           ]}
         >
-          <Text style={styles.textoBotao}>Entrar</Text>
+          {carregando ? (
+            <ActivityIndicator color="#FFFFFF" />
+          ) : (
+            <Text style={styles.textoBotao}>Entrar</Text>
+          )}
         </Pressable>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -133,7 +159,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-
   },
 
   campoSenha: {
