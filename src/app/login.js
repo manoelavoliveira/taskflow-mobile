@@ -7,11 +7,9 @@ import {
   Text,
   TextInput,
   View,
-  ActivityIndicator
+  ActivityIndicator,
 } from "react-native";
-import {
-  SafeAreaView
-} from "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context";
 import api, { mensagensDeErro } from "../api";
 import { useAuth } from "../contextos/AuthContext";
 
@@ -23,6 +21,7 @@ export default function Login() {
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
+  const camposVazios = email.trim() === "" || senha_hash === "";
 
   async function entrar() {
     if (email.trim() === "" || senha_hash === "") {
@@ -52,23 +51,32 @@ export default function Login() {
         <Image source={require("../../assets/logo.png")} style={styles.logo} />
         <Text style={styles.titulo}>TaskFlow</Text>
         <Text style={styles.subtitulo}>Entre para ver suas tarefas!</Text>
+
         <Text style={styles.rotulo}>E-mail</Text>
         <TextInput
           style={styles.campo}
           placeholder="seu@email.com"
           value={email}
-          onChangeText={setEmail}
+          editable={!carregando}
+          onChangeText={(texto) => {
+            setEmail(texto);
+            setErro("");
+          }}
           keyboardType="email-address"
           autoCapitalize="none"
           autoComplete="email"
         />
+
         <Text style={styles.rotulo}>Senha</Text>
         <View style={styles.linhaSenha}>
           <TextInput
             style={[styles.campo, styles.campoSenha]}
-            placeholder="sua senha"
+            placeholder="Sua senha"
             value={senha_hash}
-            onChangeText={setSenha}
+            editable={!carregando}
+            onChangeText={(texto) => {
+              setSenha(texto);
+              setErro("");}}
             secureTextEntry={!mostrarSenha}
             autoCapitalize="none"
           />
@@ -90,6 +98,7 @@ export default function Login() {
           acessibilityRole="button"
           style={({ pressed }) => [
             styles.botao,
+            (!email.trim() || !senha.trim()) && { opacity: 0.5 },
             pressed && styles.botaoPressionado,
           ]}
         >
@@ -99,6 +108,11 @@ export default function Login() {
             <Text style={styles.textoBotao}>Entrar</Text>
           )}
         </Pressable>
+
+        <Pressable onPress={() => console.log("Esqueci minha senha")}>
+          <Text style={styles.linkSenha}>Esqueci minha senha</Text>
+        </Pressable>
+
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -194,6 +208,21 @@ const styles = StyleSheet.create({
 
   textoBotao: {
     color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "bold",
+  },
+
+  botaoLink: {
+    alignItems: "center",
+    marginTop: 16,
+  },
+
+  botaoLinkPressionado: {
+    opacity: 0.6,
+  },
+
+  textoBotaoLink: {
+    color: "#6A27FA",
     fontSize: 16,
     fontWeight: "bold",
   },
