@@ -95,10 +95,10 @@ export default function Login() {
         <Pressable
           onPress={entrar}
           disabled={carregando}
-          acessibilityRole="button"
+          accessibilityRole="button"
           style={({ pressed }) => [
             styles.botao,
-            (!email.trim() || !senha.trim()) && { opacity: 0.5 },
+            (!email.trim() || !senha_hash.trim()) && { opacity: 0.5 },
             pressed && styles.botaoPressionado,
           ]}
         >
@@ -112,7 +112,6 @@ export default function Login() {
         <Pressable onPress={() => console.log("Esqueci minha senha")}>
           <Text style={styles.linkSenha}>Esqueci minha senha</Text>
         </Pressable>
-
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
